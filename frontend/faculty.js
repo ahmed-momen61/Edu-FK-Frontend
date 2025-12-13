@@ -5,16 +5,11 @@ const init = async() => {
     const userStr = localStorage.getItem('user');
     if (!userStr) { window.location.href = 'login.html'; return; }
     const user = JSON.parse(userStr);
-    if (user.role !== 'faculty') {
-        alert("Access Denied.");
-        window.location.href = 'login.html';
-        return;
-    }
-
+    if (user.role !== 'faculty') { alert("Access Denied.");
+        window.location.href = 'login.html'; return; }
     document.getElementById('user-name').innerText = user.fullName;
     document.getElementById('display-name').innerText = user.fullName;
     document.getElementById('display-email').innerText = user.email;
-
     await checkMyCourse(user.fullName);
     loadSubmissions();
     showSection('home');
@@ -35,18 +30,14 @@ const checkMyCourse = async(name) => {
     const res = await fetch(API + '/courses/list', { credentials: 'include' });
     const courses = await res.json();
     let myCourse = null;
-    for (let i = 0; i < courses.length; i++) {
-        if (courses[i].InstructorName === name) { myCourse = courses[i]; break; }
-    }
+    for (let i = 0; i < courses.length; i++) { if (courses[i].InstructorName === name) { myCourse = courses[i]; break; } }
     if (myCourse) {
         myCourseId = myCourse.ID;
         document.getElementById('active-course-box').classList.remove('hidden');
         document.getElementById('course-info').innerText = myCourse.CODE + ': ' + myCourse.TITLE;
         document.getElementById('ann-course-id').value = myCourse.ID;
         loadSchedule();
-    } else {
-        document.getElementById('create-course-box').classList.remove('hidden');
-    }
+    } else { document.getElementById('create-course-box').classList.remove('hidden'); }
 };
 
 const createCourse = async() => {
@@ -62,9 +53,7 @@ const loadSchedule = async() => {
     const data = await res.json();
     const div = document.getElementById('schedule-list');
     div.innerHTML = data.length ? '' : '<p>No schedule set.</p>';
-    data.forEach(s => {
-        div.innerHTML += `<div style="border-bottom:1px solid #eee; padding:5px;"><strong>${s.DAY}</strong>: ${s.TIME} (${s.TYPE}) at ${s.LOCATION}</div>`;
-    });
+    data.forEach(s => { div.innerHTML += `<div style="border-bottom:1px solid #eee; padding:5px;"><strong>${s.DAY}</strong>: ${s.TIME} (${s.TYPE}) at ${s.LOCATION}</div>`; });
 };
 
 const addSchedule = async() => {
@@ -83,29 +72,19 @@ const loadSubmissions = async() => {
     const data = await res.json();
     const tbody = document.querySelector('#grading-table tbody');
     tbody.innerHTML = '';
-
-    if (data.length === 0) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No submissions yet.</td></tr>';
+    if (data.length === 0) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No submissions yet.</td></tr>';
     else {
         data.forEach(s => {
-            // Pre-fill inputs with existing GRADE and FEEDBACK
             const existingGrade = s.GRADE !== null ? s.GRADE : '';
             const existingFeedback = s.FEEDBACK !== null ? s.FEEDBACK : '';
-
             const row = `<tr>
                 <td>${s.StudentName}</td>
+                <td><strong>${s.TITLE || 'Untitled'}</strong></td>
                 <td>${s.CourseTitle}</td>
                 <td><a href="#" onclick="alert('Download Path: ${s.FILE_PATH}')">View File</a></td>
-                <td>
-                    <input type="number" id="g-${s.SubmissionID}" value="${existingGrade}" placeholder="Grade" style="width:70px;">
-                </td>
-                <td>
-                    <input type="text" id="f-${s.SubmissionID}" value="${existingFeedback}" placeholder="Feedback">
-                </td>
-                <td>
-                    <button class="primary-btn" style="padding:5px 10px;" onclick="grade(${s.SubmissionID})">
-                        ${s.GRADE ? 'Edit' : 'Save'}
-                    </button>
-                </td>
+                <td><input type="number" id="g-${s.SubmissionID}" value="${existingGrade}" placeholder="Grade" style="width:70px;"></td>
+                <td><input type="text" id="f-${s.SubmissionID}" value="${existingFeedback}" placeholder="Feedback"></td>
+                <td><button class="primary-btn" style="padding:5px 10px;" onclick="grade(${s.SubmissionID})">${s.GRADE ? 'Edit' : 'Save'}</button></td>
             </tr>`;
             tbody.innerHTML += row;
         });
@@ -115,14 +94,8 @@ const loadSubmissions = async() => {
 const grade = async(id) => {
     const g = document.getElementById('g-' + id).value;
     const f = document.getElementById('f-' + id).value;
-    await fetch(API + '/submissions/grade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ submissionId: id, grade: g, feedback: f })
-    });
+    await fetch(API + '/submissions/grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ submissionId: id, grade: g, feedback: f }) });
     alert('Grade/Feedback Saved Successfully');
-    // Reload to reflect changes (e.g. button changes to 'Edit')
     loadSubmissions();
 };
 

@@ -3,10 +3,7 @@ let scheduleDataCache = [];
 
 const init = () => {
     const userStr = localStorage.getItem('user');
-    if (!userStr) {
-        window.location.href = 'login.html';
-        return;
-    }
+    if (!userStr) { window.location.href = 'login.html'; return; }
     const user = JSON.parse(userStr);
     if (user.role !== 'student') {
         alert("Access Denied.");
@@ -14,13 +11,14 @@ const init = () => {
         return;
     }
 
+
     document.getElementById('user-name').innerText = user.fullName;
 
-    // ✅ FIX: Fill Profile Data correctly
-    document.getElementById('display-name').innerText = user.fullName;
-    document.getElementById('display-email').innerText = user.email;
 
-    loadAllData();
+    if (document.getElementById('display-name')) document.getElementById('display-name').innerText = user.fullName;
+    if (document.getElementById('display-email')) document.getElementById('display-email').innerText = user.email;
+
+    loadData();
     showSection('home');
 };
 
@@ -35,6 +33,10 @@ const showSection = (sectionId) => {
 
         const link = document.getElementById('link-' + s);
         if (link) link.classList.remove('active');
+
+
+        const navLink = document.querySelector(`.nav-strip-item[onclick="showSection('${s}')"]`);
+        if (navLink) navLink.classList.remove('active');
     });
 
     const target = document.getElementById('sec-' + sectionId);
@@ -42,9 +44,13 @@ const showSection = (sectionId) => {
 
     const targetLink = document.getElementById('link-' + sectionId);
     if (targetLink) targetLink.classList.add('active');
+
+
+    const targetNav = document.querySelector(`.nav-strip-item[onclick="showSection('${sectionId}')"]`);
+    if (targetNav) targetNav.classList.add('active');
 };
 
-const loadAllData = () => {
+const loadData = () => {
     loadNotifications();
     loadScheduleData();
     loadAllCourses();
@@ -65,28 +71,19 @@ const loadScheduleData = async() => {
     try {
         const res = await fetch(API + '/schedule', { credentials: 'include' });
         const data = await res.json();
+        if (!Array.isArray(data)) return;
         scheduleDataCache = data;
-
         renderCalendar();
 
         const tbody = document.querySelector('#schedule-table tbody');
         if (tbody) {
             tbody.innerHTML = '';
-            if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No classes enrolled yet.</td></tr>';
-            } else {
+            if (data.length === 0) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No classes enrolled.</td></tr>';
+            else {
                 const dayOrder = { "Sunday": 1, "Monday": 2, "Tuesday": 3, "Wednesday": 4, "Thursday": 5, "Friday": 6, "Saturday": 7 };
                 data.sort((a, b) => dayOrder[a.DAY] - dayOrder[b.DAY]);
-
                 data.forEach(s => {
-                    const row = `<tr>
-                        <td><strong>${s.DAY}</strong></td>
-                        <td>${s.TIME}</td>
-                        <td>${s.CODE}: ${s.TITLE}</td>
-                        <td><span style="background:#eee; padding:2px 6px; border-radius:4px; font-size:12px;">${s.TYPE}</span></td>
-                        <td>${s.LOCATION}</td>
-                    </tr>`;
-                    tbody.innerHTML += row;
+                    tbody.innerHTML += `<tr><td><strong>${s.DAY}</strong></td><td>${s.TIME}</td><td>${s.CODE}: ${s.TITLE}</td><td><span style="background:#eee; padding:2px 6px; border-radius:4px; font-size:12px;">${s.TYPE}</span></td><td>${s.LOCATION}</td></tr>`;
                 });
             }
         }
@@ -109,16 +106,13 @@ const renderCalendar = () => {
         const currentDay = today.getDay();
         const dayDiff = i - currentDay;
         d.setDate(today.getDate() + dayDiff);
-
         const isToday = (i === currentDay) ? 'today' : '';
-        const dayName = days[i];
 
         const html = `<div class="calendar-day ${isToday}" onclick="showDayDetails('${dayNamesFull[i]}')">
-                   <span class="day-name">${dayName}</span>
+                   <span class="day-name">${days[i]}</span>
                    <span class="day-date">${d.getDate()}</span>
                    </div>`;
         grid.innerHTML += html;
-
         if (isToday) showDayDetails(dayNamesFull[i]);
     }
 };
@@ -126,28 +120,24 @@ const renderCalendar = () => {
 const showDayDetails = (dayName) => {
     const detailsDiv = document.getElementById('schedule-details');
     if (!detailsDiv || !scheduleDataCache) return;
-
     const events = scheduleDataCache.filter(e => e.DAY === dayName);
     if (events.length > 0) {
         detailsDiv.innerHTML = `<h4 style="color:#e64a19; margin-bottom:10px;">${dayName}'s Schedule:</h4>`;
-        events.forEach(e => {
-            detailsDiv.innerHTML += `<div style="padding:5px; border-bottom:1px solid #eee;">
-                <strong>${e.TIME}</strong> | ${e.CODE} (${e.TYPE}) <br> <span style="color:#666;">📍 ${e.LOCATION}</span>
-            </div>`;
-        });
-    } else {
-        detailsDiv.innerHTML = `<h4 style="color:#666;">No classes on ${dayName}.</h4>`;
-    }
+        events.forEach(e => detailsDiv.innerHTML += `<div style="padding:5px; border-bottom:1px solid #eee;"><strong>${e.TIME}</strong> | ${e.CODE} (${e.TYPE}) <br> <span style="color:#666;">📍 ${e.LOCATION}</span></div>`);
+    } else { detailsDiv.innerHTML = `<h4 style="color:#666;">No classes on ${dayName}.</h4>`; }
 };
 
 const loadAllCourses = async() => {
-    const res = await fetch(API + '/courses/list', { credentials: 'include' });
-    const data = await res.json();
-    const tbody = document.querySelector('#all-courses tbody');
-    tbody.innerHTML = '';
-    data.forEach(c => {
-        tbody.innerHTML += `<tr><td><strong>${c.ID}</strong></td><td>${c.CODE}</td><td>${c.TITLE}</td><td>${c.InstructorName}</td></tr>`;
-    });
+    try {
+        const res = await fetch(API + '/courses/list', { credentials: 'include' });
+        const data = await res.json();
+        const tbody = document.querySelector('#all-courses tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        if (Array.isArray(data)) {
+            data.forEach(c => tbody.innerHTML += `<tr><td><strong>${c.ID}</strong></td><td>${c.CODE}</td><td>${c.TITLE}</td><td>${c.InstructorName || 'Staff'}</td></tr>`);
+        }
+    } catch (e) { console.error(e); }
 };
 
 const enroll = async() => {
@@ -160,42 +150,75 @@ const enroll = async() => {
 };
 
 const loadMyCourses = async() => {
-    const res = await fetch(API + '/courses/my-courses', { credentials: 'include' });
-    const data = await res.json();
-    const div = document.getElementById('my-courses-grid');
-    div.innerHTML = '';
-    data.forEach(c => {
-        div.innerHTML += `<div class="section-card">
-            <div class="section-header">${c.CODE}</div>
-            <div class="section-body"><h4>${c.TITLE}</h4><p>Dr. ${c.Instructor}</p><hr>
-            <button class="primary-btn" onclick="triggerUpload(${c.ID}, 2)">Submit Assignment</button></div>
-        </div>`;
-    });
+    try {
+        const res = await fetch(API + '/courses/my-courses', { credentials: 'include' });
+        const data = await res.json();
+        const div = document.getElementById('my-courses-grid');
+        if (!div) return;
+        div.innerHTML = '';
+        if (Array.isArray(data) && data.length > 0) {
+            data.forEach(c => {
+                div.innerHTML += `<div class="section-card">
+                    <div class="section-header">${c.CODE}</div>
+                    <div class="section-body">
+                        <h4>${c.TITLE}</h4><p>Dr. ${c.Instructor}</p>
+                        <hr>
+                        <button class="primary-btn" onclick="triggerUpload(${c.ID}, ${c.INSTRUCTOR_ID})">Submit Assignment</button>
+                    </div>
+                </div>`;
+            });
+        } else { div.innerHTML = '<p>No courses enrolled.</p>'; }
+    } catch (e) {}
 };
 
 const triggerUpload = (cid, iid) => {
-    const input = document.getElementById('file-input');
-    input.onchange = async(e) => {
-        const formData = new FormData();
-        formData.append('courseWork', e.target.files[0]);
-        formData.append('assignmentId', cid);
-        formData.append('instructorId', iid);
+    document.getElementById('sub-modal').classList.remove('hidden');
+    document.getElementById('sub-course-id').value = cid;
+    document.getElementById('sub-inst-id').value = iid;
+    document.getElementById('sub-title-input').value = '';
+    document.getElementById('sub-file-input').value = '';
+};
+
+const closeModal = () => { document.getElementById('sub-modal').classList.add('hidden'); };
+
+const confirmSubmission = async() => {
+    const cid = document.getElementById('sub-course-id').value;
+    const iid = document.getElementById('sub-inst-id').value;
+    const title = document.getElementById('sub-title-input').value;
+    const fileInput = document.getElementById('sub-file-input');
+
+    if (!title || fileInput.files.length === 0) { alert("Please enter a title and select a file."); return; }
+
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('assignmentId', cid);
+    formData.append('instructorId', iid);
+    formData.append('courseWork', fileInput.files[0]);
+
+    try {
         const res = await fetch(API + '/submit', { method: 'POST', credentials: 'include', body: formData });
-        alert((await res.json()).message);
-    };
-    input.click();
+        const data = await res.json();
+        alert(data.message);
+        closeModal();
+        loadGrades();
+    } catch (err) { alert("Submission Failed"); }
 };
 
 const loadGrades = async() => {
-    const res = await fetch(API + '/submissions/mygrades', { credentials: 'include' });
-    const data = await res.json();
-    const tbody = document.querySelector('#grades-table tbody');
-    tbody.innerHTML = '';
-    data.forEach(g => {
-        const date = new Date(g.SUBMITTED_AT).toLocaleDateString();
-        const grade = g.GRADE ? `<strong style="color:green;">${g.GRADE}/100</strong>` : '<span style="color:orange;">Pending</span>';
-        tbody.innerHTML += `<tr><td>Assignment ${g.ASSIGNMENT_ID}</td><td>${grade}</td><td>${g.FEEDBACK || '-'}</td><td>${date}</td></tr>`;
-    });
+    try {
+        const res = await fetch(API + '/submissions/mygrades', { credentials: 'include' });
+        const data = await res.json();
+        const tbody = document.querySelector('#grades-table tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        if (Array.isArray(data)) {
+            data.forEach(g => {
+                const date = new Date(g.SUBMITTED_AT).toLocaleDateString();
+                const grade = g.GRADE ? `<strong style="color:green;">${g.GRADE}/100</strong>` : '<span style="color:orange;">Pending</span>';
+                tbody.innerHTML += `<tr><td>${g.TITLE || 'No Title'}</td><td>${grade}</td><td>${g.FEEDBACK || '-'}</td><td>${date}</td></tr>`;
+            });
+        }
+    } catch (e) {}
 };
 
 const changePassword = async() => {

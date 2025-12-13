@@ -9,6 +9,7 @@
     --card-bg: #ffffff;
     --text-main: #333;
     --border-color: #e0e0e0;
+    --sidebar-width: 260px;
 }
 
 body {
@@ -20,9 +21,6 @@ body {
     display: flex;
     flex-direction: column;
 }
-
-
-/* Auth Pages */
 
 .auth-wrapper {
     display: flex;
@@ -50,9 +48,6 @@ h2 {
     text-align: center;
     margin-top: 0;
 }
-
-
-/* Dashboard Layout */
 
 .main-header {
     background-color: #fff;
@@ -109,11 +104,8 @@ h2 {
     overflow: hidden;
 }
 
-
-/* Sidebar */
-
 .sidebar {
-    width: 260px;
+    width: var(--sidebar-width);
     background-color: var(--sidebar-bg);
     border-right: 1px solid var(--border-color);
     display: flex;
@@ -154,9 +146,6 @@ h2 {
     text-align: center;
 }
 
-
-/* Content */
-
 .main-content {
     flex: 1;
     padding: 30px;
@@ -175,9 +164,6 @@ h2 {
     display: none !important;
 }
 
-
-/* Cards */
-
 .section-card {
     background: white;
     border: 1px solid var(--border-color);
@@ -195,9 +181,6 @@ h2 {
 .section-body {
     padding: 20px;
 }
-
-
-/* Forms & Tables */
 
 .input-group {
     margin-bottom: 15px;
@@ -259,29 +242,31 @@ td {
     border-bottom: 1px solid #eee;
 }
 
-
-/* --- New Profile Styles --- */
-
 .profile-flex {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 200px;
 }
 
 .profile-info h2 {
-    margin: 0 0 10px 0;
-    color: var(--primary-color);
+    margin: 0 0 5px 0;
     text-align: left;
+    font-size: 1.5rem;
+    color: var(--primary-color);
 }
 
 .profile-info p {
     margin: 5px 0;
-    font-size: 15px;
     color: #555;
 }
 
-.profile-img-container {
-    flex-shrink: 0;
+.profile-image-container {
     margin-left: 20px;
 }
 
@@ -291,5 +276,129 @@ td {
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid var(--primary-color);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-container {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 30px;
+}
+
+.calendar-header {
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.calendar-day {
+    background: #fff8e1;
+    border: 1px solid #eee;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.calendar-day:hover {
+    background: #ffe0b2;
+}
+
+.calendar-day.today {
+    background: var(--primary-color);
+    color: white;
+    font-weight: bold;
+}
+
+.day-name {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+}
+
+.day-date {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.notif-item {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    color: #444;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    border-left: 4px solid var(--primary-color);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border-top: 5px solid var(--primary-color);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-secondary {
+    background: #777;
+}
+
+.btn-secondary:hover {
+    background: #555;
 }

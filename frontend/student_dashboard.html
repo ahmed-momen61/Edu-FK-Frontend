@@ -22,17 +22,15 @@
 
     <div class="nav-strip">
         <div class="nav-strip-item active" onclick="showSection('home')">Dashboard</div>
-        <!-- <div class="nav-strip-item" onclick="showSection('mycourses')">My Courses</div> -->
         <div class="nav-strip-item" onclick="showSection('profile')">Profile</div>
     </div>
 
     <div class="layout-container">
-
         <nav class="sidebar">
             <ul class="sidebar-menu">
                 <li><a onclick="showSection('home')" class="active" id="link-home"><i class="fas fa-home"></i> Overview</a></li>
                 <li><a onclick="showSection('schedule')" id="link-schedule"><i class="fas fa-calendar-alt"></i> Schedule</a></li>
-                <li><a onclick="showSection('enrollment')" id="link-enrollment"><i class="fas fa-search-plus"></i> Course Catalog</a></li>
+                <li><a onclick="showSection('enrollment')" id="link-enrollment"><i class="fas fa-plus-circle"></i> Enrollment</a></li>
                 <li><a onclick="showSection('mycourses')" id="link-mycourses"><i class="fas fa-book"></i> My Courses</a></li>
                 <li><a onclick="showSection('grades')" id="link-grades"><i class="fas fa-chart-bar"></i> My Grades</a></li>
             </ul>
@@ -48,7 +46,6 @@
             </div>
 
             <div id="sec-schedule" class="section hidden">
-
                 <div class="section-card">
                     <div class="section-header">📅 Weekly Calendar</div>
                     <div class="section-body">
@@ -56,7 +53,6 @@
                         <div id="schedule-details" style="margin-top: 15px; padding:10px; background:#f9f9f9; border-radius:4px;"></div>
                     </div>
                 </div>
-
                 <div class="section-card">
                     <div class="section-header">📋 Class Schedule List</div>
                     <div class="section-body">
@@ -111,7 +107,7 @@
                         <table id="grades-table">
                             <thead>
                                 <tr>
-                                    <th>Assignment</th>
+                                    <th>Assignment Title</th>
                                     <th>Grade</th>
                                     <th>Feedback</th>
                                     <th>Date</th>
@@ -130,7 +126,7 @@
                         <div class="profile-info">
                             <h2 id="display-name">Loading...</h2>
                             <p><strong>Email:</strong> <span id="display-email">...</span></p>
-                            <p><strong>University:</strong> The Knowledge city only one University</p>
+                            <p><strong>University:</strong> The Knowledge city with one University</p>
                             <p><strong>Role:</strong> Student</p>
                         </div>
                         <div class="profile-image-container">
@@ -138,18 +134,11 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="section-card">
                     <div class="section-header">Change Password</div>
                     <div class="section-body">
-                        <div class="input-group">
-                            <label>Current Password</label>
-                            <input type="password" id="old-pass" placeholder="Current">
-                        </div>
-                        <div class="input-group">
-                            <label>New Password</label>
-                            <input type="password" id="new-pass" placeholder="New">
-                        </div>
+                        <div class="input-group"><label>Current Password</label><input type="password" id="old-pass" placeholder="Current"></div>
+                        <div class="input-group"><label>New Password</label><input type="password" id="new-pass" placeholder="New"></div>
                         <button class="primary-btn" onclick="changePassword()" style="width:auto;">Update</button>
                     </div>
                 </div>
@@ -158,7 +147,21 @@
         </main>
     </div>
 
-    <input type="file" id="file-input" style="display:none;">
+    <div id="sub-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="color:#e64a19; margin-top:0;">Submit Assignment</h3>
+            <label>Submission Title</label>
+            <input type="text" id="sub-title-input" placeholder="e.g. Lab 1, Final Project...">
+            <label>Upload File</label>
+            <input type="file" id="sub-file-input">
+            <input type="hidden" id="sub-course-id">
+            <input type="hidden" id="sub-inst-id">
+            <div class="modal-buttons">
+                <button class="primary-btn" onclick="confirmSubmission()">Submit</button>
+                <button class="primary-btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
 
     <script src="student.js"></script>
 </body>
